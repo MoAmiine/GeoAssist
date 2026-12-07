@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema({
     nom: {
@@ -37,12 +38,14 @@ const userSchema = new mongoose.Schema({
     }
 })
 
-userSchema.pre("save", async () => {
+userSchema.pre("save", async function() {
     if(!this.isModified("password")) return
     const salt = await bcrypt.genSalt(10)
     this.password = await bcrypt.hash(this.password, salt)
 })
 
-userSchema.methods.compare = async (userPassword) => {
+userSchema.methods.compare = async function(userPassword) {
     return bcrypt.compare(userPassword, this.password)
 }
+
+export default mongoose.model("User", userSchema)
