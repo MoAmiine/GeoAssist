@@ -1,0 +1,27 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: geoassist_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./Backend
+    container_name: geoassist_backend
+    ports:
+      - "5001:5000"
+    depends_on:
+      - mongo
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/geoassist
+      - JWT_SECRET=geoassist_super_secret_key
+      - JWT_EXPIRES_IN=1d
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+volumes:
+  mongo_data:
