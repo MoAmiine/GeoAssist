@@ -1,5 +1,3 @@
-import { AppError } from "../middlewares/error.middleware"
-
 export const validateCoordinates = (coords) => {
     if(!Array.isArray(coords) || coords.length !== 2) return false
     const [lng, lat] = coords
