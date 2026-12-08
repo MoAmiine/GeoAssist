@@ -1,5 +1,5 @@
-import { AppError } from "../middlewares/error.middleware"
-import * as authService from "../services/auth.service"
+import { AppError } from "../middlewares/error.middleware.js"
+import * as authService from "../services/auth.service.js"
 
 export const login = async (req, res, next) => {
     try{
@@ -9,7 +9,7 @@ export const login = async (req, res, next) => {
         throw new AppError("Identifiants invalides", 400)
     }
     const result = await authService.login(email, password)
-    return res.status(200).json({result})
+    return res.status(200).json(result)
 }catch(err){
     next(err)
 }
