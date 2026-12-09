@@ -1,10 +1,6 @@
-import Secteur from "../models/Secteur"
+import Secteur from "../models/Secteur.js"
 
-export const getSecteurs = async(actifOnly) => {
-    if(actifOnly === true){
-        const filter = {actif: true}
-    }else{
-        const filter = {}
-    }
-    const secteur = await Secteur.find(filter).sort({libelle: 1})
+export const getSecteurs = async (actifOnly) => {
+    const filter = actifOnly ? { actif: true } : {}
+    return await Secteur.find(filter).sort({ libelle: 1 })
 }
