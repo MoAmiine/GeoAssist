@@ -32,19 +32,34 @@ export const createIntervention = async (clientId, data) => {
     })
 }
 
-export const getInterventions = async (user, {statut, secteur}) => {
+export const getInterventions = async (user, { statut, secteur }) => {
     const filter = {}
-    
+
     if (user.role === "client") filter.client = user._id
     else if (user.role === "technicien") filter.technicien = user._id
 
-    if(statut) filter.statut = statut
-    if(secteur) filter.secteur = secteur
+    if (statut) filter.statut = statut
+    if (secteur) filter.secteur = secteur
 
     return await Intervention.find(filter)
         .populate("site", "nom adresse location")
         .populate("secteur", "code libelle actif")
         .populate("technicien", "nom email")
         .sort({ createdAt: -1 });
+}
+
+export const getInterventionById = async (user, id) => {
+    const intervention = await Intervention.findOne({ id: id })
+        .populate("site", "nom adresse location")
+        .populate("secteur", "code libelle actif")
+        .populate("client", "nom email")
+        .populate("technicien", "nom email")
+        .populate("historique.auteur", "nom role")
+        .populate("notes.auteur", "nom role");
+
+    if(!intervention) throw new AppError('Intervention introuvable', 404)
+    if(user._id !== intervention.client || user._id !== intervention.technicien){
+        throw new AppError('Accès interdit', 403)
+    }
 }
 
