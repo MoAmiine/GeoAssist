@@ -2,7 +2,6 @@ import { AppError } from "../middlewares/error.middleware.js";
 import Intervention from "../models/Intervention.js";
 import Secteur from "../models/Secteur.js";
 import Site from "../models/Site.js";
-import User from "../models/User.js";
 
 export const createIntervention = async (clientId, data) => {
     const { titre, description, site: siteId } = data
