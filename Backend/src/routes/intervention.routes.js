@@ -7,9 +7,12 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
-router.get("/", getAll);
-router.post("/", authorize("client"), create);
-router.get("/:id", getById);
-router.post("/:id/notes", addNote);
+router.get("/", interventionController.getAll);
+router.get("/proches", authorize("technicien"), interventionController.getProches);
+router.post("/", authorize("client"), interventionController.create);
+router.get("/:id", interventionController.getById);
+router.patch("/:id/prise-en-charge", authorize("technicien"), interventionController.priseEnCharge);
+router.patch("/:id/statut", authorize("technicien"), interventionController.updateStatut);
+router.post("/:id/notes", interventionController.addNote);
 
 export default router;
