@@ -29,10 +29,9 @@ export default function SitesPage() {
             ])
             setSites(sitesRes.data)
             setSecteurs(secteursRes.data)
-            const frozen = new Set(intervRes.data.map((i) => i.site?._id || i.site))
-            setFrozenSiteIds(frozen)
+            setFrozenSiteIds(new Set(intervRes.data.map((i) => i.site?._id || i.site)))
         } catch (err) {
-            setError(err.response?.data?.message || "Erreur lors du chargement des sites")
+            setError(err.response?.data?.message || "Erreur chargement des sites")
         } finally {
             setLoading(false)
         }
@@ -60,19 +59,20 @@ export default function SitesPage() {
         setCoordinates(site.location.coordinates)
     }
 
+    const isEditingFrozen = editingId ? frozenSiteIds.has(editingId) : false
+
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError("")
         setMessage("")
         setSubmitting(true)
-
         try {
             if (editingId) {
                 const payload = isEditingFrozen
                     ? { nom, adresse }
                     : { nom, adresse, secteur, location: { type: "Point", coordinates } }
                 await api.patch(`/sites/${editingId}`, payload)
-                setMessage("Site mis à jour avec succès")
+                setMessage("Site mis à jour")
             } else {
                 await api.post("/sites", {
                     nom,
@@ -80,7 +80,7 @@ export default function SitesPage() {
                     secteur,
                     location: { type: "Point", coordinates }
                 })
-                setMessage("Site créé avec succès")
+                setMessage("Site créé")
             }
             resetForm()
             await loadData()
@@ -91,115 +91,114 @@ export default function SitesPage() {
         }
     }
 
-    const isEditingFrozen = editingId ? frozenSiteIds.has(editingId) : false
-
     return (
-        <div style={{ maxWidth: "1100px", margin: "24px auto", padding: "0 16px" }}>
-            <h2>Mes Sites</h2>
+        <div className="max-w-7xl mx-auto p-6 space-y-6">
+            {error && <div className="px-4 py-3 rounded-xl bg-rose-950/70 text-rose-400 border border-rose-800/50 text-sm">{error}</div>}
+            {message && <div className="px-4 py-3 rounded-xl bg-emerald-950/70 text-emerald-400 border border-emerald-800/50 text-sm">{message}</div>}
 
-            {error && <p style={{ color: "#dc2626", background: "#fee2e2", padding: "10px", borderRadius: "6px" }}>{error}</p>}
-            {message && <p style={{ color: "#15803d", background: "#dcfce7", padding: "10px", borderRadius: "6px" }}>{message}</p>}
+            <div className="grid lg:grid-cols-12 gap-6 items-start">
+                <form onSubmit={handleSubmit} className="lg:col-span-5 bg-[#18181B] border border-[#27272A] rounded-2xl p-6 space-y-4">
+                    <h2 className="text-lg font-semibold text-white">{editingId ? "Modifier le site" : "Nouveau Site"}</h2>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", alignItems: "start" }}>
-                <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "16px", border: "1px solid #cbd5e1", borderRadius: "8px" }}>
-                    <h3>{editingId ? "Modifier le site" : "Nouveau site"}</h3>
+                    {isEditingFrozen && (
+                        <div className="p-3 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 text-xs text-purple-200">
+                            Règle métier : La position GeoJSON et le secteur sont figés après le 1er signalement.
+                        </div>
+                    )}
 
-                    <input
-                        type="text"
-                        placeholder="Nom du site"
-                        value={nom}
-                        onChange={(e) => setNom(e.target.value)}
-                        required
-                        style={{ padding: "8px" }}
-                    />
+                    <div>
+                        <label className="block text-xs text-zinc-400 mb-1">Nom du site</label>
+                        <input
+                            type="text"
+                            value={nom}
+                            onChange={(e) => setNom(e.target.value)}
+                            required
+                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm"
+                        />
+                    </div>
 
-                    <input
-                        type="text"
-                        placeholder="Adresse"
-                        value={adresse}
-                        onChange={(e) => setAdresse(e.target.value)}
-                        required
-                        style={{ padding: "8px" }}
-                    />
+                    <div>
+                        <label className="block text-xs text-zinc-400 mb-1">Adresse</label>
+                        <input
+                            type="text"
+                            value={adresse}
+                            onChange={(e) => setAdresse(e.target.value)}
+                            required
+                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm"
+                        />
+                    </div>
 
-                    <select
-                        value={secteur}
-                        onChange={(e) => setSecteur(e.target.value)}
-                        required
-                        disabled={isEditingFrozen}
-                        style={{ padding: "8px" }}
-                    >
-                        <option value="">-- Choisir un secteur actif --</option>
-                        {secteurs.map((s) => (
-                            <option key={s._id} value={s._id}>
-                                {s.code} - {s.libelle}
-                            </option>
-                        ))}
-                    </select>
+                    <div>
+                        <label className="block text-xs text-zinc-400 mb-1">Secteur actif</label>
+                        <select
+                            value={secteur}
+                            onChange={(e) => setSecteur(e.target.value)}
+                            required
+                            disabled={isEditingFrozen}
+                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm disabled:opacity-50"
+                        >
+                            <option value="">-- Choisir un secteur --</option>
+                            {secteurs.map((s) => (
+                                <option key={s._id} value={s._id}>{s.code} · {s.libelle}</option>
+                            ))}
+                        </select>
+                    </div>
 
-                    <MapPicker
-                        coordinates={coordinates}
-                        onChange={setCoordinates}
-                        disabled={isEditingFrozen}
-                    />
+                    <MapPicker coordinates={coordinates} onChange={setCoordinates} disabled={isEditingFrozen} />
 
-                    <div style={{ display: "flex", gap: "8px" }}>
-                        <button type="submit" disabled={submitting} style={{ padding: "10px 16px", cursor: "pointer" }}>
+                    <div className="flex gap-3 pt-2">
+                        <button type="submit" disabled={submitting} className="flex-1 py-2.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-medium cursor-pointer">
                             {submitting ? "Enregistrement..." : editingId ? "Mettre à jour" : "Créer le site"}
                         </button>
                         {editingId && (
-                            <button type="button" onClick={resetForm} style={{ padding: "10px 16px", cursor: "pointer" }}>
+                            <button type="button" onClick={resetForm} className="px-4 py-2.5 rounded-lg bg-[#27272A] text-zinc-200 text-sm cursor-pointer">
                                 Annuler
                             </button>
                         )}
                     </div>
                 </form>
 
-                <div>
-                    <h3>Carte de mes sites</h3>
-                    <div style={{ height: "300px", borderRadius: "8px", overflow: "hidden", border: "1px solid #cbd5e1", marginBottom: "16px" }}>
-                        <MapContainer center={[33.5731, -7.5898]} zoom={11} style={{ height: "100%", width: "100%" }}>
-                            <TileLayer
-                                attribution="&copy; OpenStreetMap contributors"
-                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            />
+                <div className="lg:col-span-7 space-y-6">
+                    <div className="h-72 rounded-2xl overflow-hidden border border-[#27272A]">
+                        <MapContainer center={[33.5731, -7.5898]} zoom={11} className="h-full w-full">
+                            <TileLayer attribution="&copy; CARTO" url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                             {sites.map((s) => (
                                 <Marker key={s._id} position={[s.location.coordinates[1], s.location.coordinates[0]]}>
-                                    <Popup>
-                                        <strong>{s.nom}</strong>
-                                        <br />
-                                        {s.adresse}
-                                    </Popup>
+                                    <Popup><strong>{s.nom}</strong><br />{s.adresse}</Popup>
                                 </Marker>
                             ))}
                         </MapContainer>
                     </div>
 
-                    {loading ? (
-                        <p>Chargement...</p>
-                    ) : sites.length === 0 ? (
-                        <p>Aucun site enregistré.</p>
-                    ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                            {sites.map((s) => {
+                    <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-6 space-y-3">
+                        <h3 className="text-base font-semibold text-white">Mes sites ({sites.length})</h3>
+                        {loading ? (
+                            <p className="text-sm text-zinc-400">Chargement...</p>
+                        ) : sites.length === 0 ? (
+                            <p className="text-sm text-zinc-400">Aucun site enregistré.</p>
+                        ) : (
+                            sites.map((s) => {
                                 const frozen = frozenSiteIds.has(s._id)
                                 return (
-                                    <div key={s._id} style={{ padding: "12px", border: "1px solid #e2e8f0", borderRadius: "8px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                    <div key={s._id} className="p-4 rounded-xl bg-[#09090B] border border-[#27272A] flex items-center justify-between gap-4">
                                         <div>
-                                            <strong>{s.nom}</strong> {frozen && <span style={{ fontSize: "12px", color: "#b45309" }}>(Figé)</span>}
-                                            <div style={{ fontSize: "14px", color: "#475569" }}>{s.adresse}</div>
-                                            <div style={{ fontSize: "13px", color: "#64748b" }}>
-                                                Secteur : {s.secteur?.libelle} | [{s.location.coordinates[0]}, {s.location.coordinates[1]}]
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-medium text-white text-sm">{s.nom}</span>
+                                                {frozen && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-400 border border-amber-800/50">Figé</span>}
                                             </div>
+                                            <p className="text-xs text-zinc-400 mt-1">{s.adresse}</p>
+                                            <p className="text-xs text-zinc-500 mt-0.5">
+                                                {s.secteur?.libelle} · [{s.location.coordinates[0]}, {s.location.coordinates[1]}]
+                                            </p>
                                         </div>
-                                        <button onClick={() => handleEdit(s)} style={{ padding: "6px 12px", cursor: "pointer" }}>
+                                        <button onClick={() => handleEdit(s)} className="px-3 py-1.5 rounded-lg bg-[#27272A] hover:bg-zinc-700 text-xs text-white cursor-pointer">
                                             Modifier
                                         </button>
                                     </div>
                                 )
-                            })}
-                        </div>
-                    )}
+                            })
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

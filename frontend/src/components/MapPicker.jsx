@@ -15,29 +15,28 @@ function ClickHandler({ onChange, disabled }) {
 }
 
 export default function MapPicker({ coordinates, onChange, disabled = false }) {
-    const defaultCenter = [33.5731, -7.5898]
     const hasCoords = Array.isArray(coordinates) && coordinates.length === 2
-    const position = hasCoords ? [coordinates[1], coordinates[0]] : defaultCenter
+    const position = hasCoords ? [coordinates[1], coordinates[0]] : [33.5731, -7.5898]
 
     return (
-        <div>
-            <div style={{ height: "280px", width: "100%", borderRadius: "8px", overflow: "hidden", border: "1px solid #cbd5e1", opacity: disabled ? 0.75 : 1 }}>
-                <MapContainer center={position} zoom={12} style={{ height: "100%", width: "100%" }}>
+        <div className="space-y-1.5">
+            <div className={`h-64 w-full rounded-lg overflow-hidden border border-[#27272A] ${disabled ? "opacity-60" : ""}`}>
+                <MapContainer center={position} zoom={12} className="h-full w-full">
                     <TileLayer
-                        attribution="&copy; OpenStreetMap contributors"
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        attribution="&copy; CARTO"
+                        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
                     />
                     <ClickHandler onChange={onChange} disabled={disabled} />
                     {hasCoords && <Marker position={position} />}
                 </MapContainer>
             </div>
-            <small style={{ color: disabled ? "#b45309" : "#475569" }}>
+            <p className={`text-xs ${disabled ? "text-amber-400" : "text-zinc-400"}`}>
                 {disabled
                     ? "Position figée (site déjà signalé)"
                     : hasCoords
-                        ? `Lng: ${coordinates[0]}, Lat: ${coordinates[1]} (cliquer sur la carte pour déplacer)`
+                        ? `[${coordinates[0]}, ${coordinates[1]}] · Cliquer sur la carte pour déplacer`
                         : "Cliquer sur la carte pour choisir la position"}
-            </small>
+            </p>
         </div>
     )
 }
