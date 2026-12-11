@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext.jsx"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"
 import Navbar from "./components/Navbar.jsx"
 import LoginPage from "./pages/LoginPage.jsx"
+import SitesPage from "./pages/client/SitesPage.jsx"
 
 export default function App() {
     return (
@@ -13,7 +14,7 @@ export default function App() {
                     <Route path="/login" element={<LoginPage />} />
 
                     <Route path="/client/sites" element={
-                        <ProtectedRoute roles={["client"]}><div style={{ padding: 24 }}>Mes Sites (Client)</div></ProtectedRoute>
+                        <ProtectedRoute roles={["client"]}><div style={{ padding: 24 }}><SitesPage /></div></ProtectedRoute>
                     } />
                     <Route path="/client/interventions" element={
                         <ProtectedRoute roles={["client"]}><div style={{ padding: 24 }}>Mes Interventions (Client)</div></ProtectedRoute>
