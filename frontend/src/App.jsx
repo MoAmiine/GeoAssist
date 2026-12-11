@@ -6,6 +6,9 @@ import LoginPage from "./pages/LoginPage.jsx"
 import SitesPage from "./pages/client/SitesPage.jsx"
 import InterventionsPage from "./pages/client/InterventionsPage.jsx"
 import InterventionDetailPage from "./pages/InterventionDetailPage.jsx"
+import ProximitePage from "./pages/technicien/ProximitePage.jsx"
+import MesMissionsPage from "./pages/technicien/MesMissionsPage.jsx"
+
 
 export default function App() {
   return (
@@ -29,10 +32,10 @@ export default function App() {
           } />
 
           <Route path="/technicien/proximite" element={
-            <ProtectedRoute roles={["technicien"]}><div style={{ padding: 24 }}>Recherche Proximité (Technicien)</div></ProtectedRoute>
+            <ProtectedRoute roles={["technicien"]}><div style={{ padding: 24 }}><ProximitePage /></div></ProtectedRoute>
           } />
           <Route path="/technicien/missions" element={
-            <ProtectedRoute roles={["technicien"]}><div style={{ padding: 24 }}>Mes Missions (Technicien)</div></ProtectedRoute>
+            <ProtectedRoute roles={["technicien"]}><div style={{ padding: 24 }}><MesMissionsPage /></div></ProtectedRoute>
           } />
 
           <Route path="*" element={<Navigate to="/login" replace />} />
