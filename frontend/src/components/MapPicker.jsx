@@ -23,8 +23,8 @@ export default function MapPicker({ coordinates, onChange, disabled = false }) {
             <div className={`h-64 w-full rounded-lg overflow-hidden border border-[#27272A] ${disabled ? "opacity-60" : ""}`}>
                 <MapContainer center={position} zoom={12} className="h-full w-full">
                     <TileLayer
-                        attribution="&copy; CARTO"
-                        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                        attribution="&copy; OpenStreetMap"
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
                     <ClickHandler onChange={onChange} disabled={disabled} />
                     {hasCoords && <Marker position={position} />}

@@ -146,7 +146,7 @@ export default function InterventionsPage() {
                 <div className="lg:col-span-8 space-y-6">
                     <div className="h-64 rounded-2xl overflow-hidden border border-[#27272A]">
                         <MapContainer center={[33.5731, -7.5898]} zoom={10} className="h-full w-full">
-                            <TileLayer attribution="&copy; CARTO" url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+                            <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                             {interventions.map((i) => (
                                 i.location?.coordinates && (
                                     <Marker key={i._id} position={[i.location.coordinates[1], i.location.coordinates[0]]}>

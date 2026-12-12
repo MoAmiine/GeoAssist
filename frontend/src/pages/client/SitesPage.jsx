@@ -161,7 +161,7 @@ export default function SitesPage() {
                 <div className="lg:col-span-7 space-y-6">
                     <div className="h-72 rounded-2xl overflow-hidden border border-[#27272A]">
                         <MapContainer center={[33.5731, -7.5898]} zoom={11} className="h-full w-full">
-                            <TileLayer attribution="&copy; CARTO" url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+                            <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                             {sites.map((s) => (
                                 <Marker key={s._id} position={[s.location.coordinates[1], s.location.coordinates[0]]}>
                                     <Popup><strong>{s.nom}</strong><br />{s.adresse}</Popup>

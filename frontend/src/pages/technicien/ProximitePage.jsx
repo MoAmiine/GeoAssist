@@ -203,7 +203,7 @@ export default function ProximitePage() {
 
                 <div className="lg:col-span-7 h-[460px] rounded-2xl overflow-hidden border border-[#27272A]">
                     <MapContainer center={center} zoom={11} className="h-full w-full">
-                        <TileLayer attribution="&copy; CARTO" url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+                        <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                         <ManualPositionPicker onSelect={savePosition} />
                         <Circle
                             center={center}

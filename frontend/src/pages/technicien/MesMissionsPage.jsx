@@ -141,7 +141,7 @@ export default function MesMissionsPage() {
                             {coords && (
                                 <div className="h-64 rounded-2xl overflow-hidden border border-[#27272A]">
                                     <MapContainer center={[coords[1], coords[0]]} zoom={13} className="h-full w-full">
-                                        <TileLayer attribution="&copy; CARTO" url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+                                        <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                                         <Marker position={[coords[1], coords[0]]}>
                                             <Popup>{activeMission.site?.nom}</Popup>
                                         </Marker>
