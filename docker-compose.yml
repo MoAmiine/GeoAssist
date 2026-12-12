@@ -20,7 +20,20 @@ services:
       - JWT_SECRET=geoassist_super_secret_key
       - JWT_EXPIRES_IN=1d
     volumes:
-      - ./backend:/app
+      - ./Backend:/app
+      - /app/node_modules
+
+  frontend:
+    build: ./frontend
+    container_name: geoassist_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:5001/api
+    volumes:
+      - ./frontend:/app
       - /app/node_modules
 
 volumes:
