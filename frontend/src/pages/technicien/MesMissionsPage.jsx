@@ -56,7 +56,6 @@ export default function MesMissionsPage() {
         try {
             await api.post(`/interventions/${activeMission._id}/notes`, { texte })
             setTexte("")
-            setMessage("Note ajoutée")
             await loadMissions()
         } catch (err) {
             setError(err.response?.data?.message || "Erreur ajout de note")
@@ -76,9 +75,9 @@ export default function MesMissionsPage() {
 
             {activeMission ? (
                 <>
-                    <div className="p-4 rounded-xl bg-[#7C3AED]/25 border border-[#7C3AED]/50 flex items-center justify-between">
+                    <div className="p-4 rounded-xl bg-[#7C3AED]/25 border border-[#7C3AED]/50 flex items-center justify-between gap-3">
                         <span className="text-sm font-medium text-white">
-                            Mission Active (1 max par technicien) : {activeMission.titre} · {activeMission.site?.nom}
+                            Mission en cours : {activeMission.titre} · {activeMission.site?.nom}
                         </span>
                         <StatusBadge statut={activeMission.statut} />
                     </div>
@@ -94,27 +93,50 @@ export default function MesMissionsPage() {
 
                             <p className="text-sm text-zinc-300">{activeMission.description}</p>
 
-                            <form onSubmit={handleAddNote} className="space-y-2">
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-zinc-300 font-medium">Notes d'intervention (1 à 1000 caractères)</span>
+                            <div className="space-y-3 pt-2 border-t border-[#27272A]">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-zinc-300 font-medium">
+                                        Notes d'intervention ({activeMission.notes?.length || 0})
+                                    </span>
                                     <span className="text-[#A855F7]">{texte.length} / 1000</span>
                                 </div>
-                                <textarea
-                                    rows={4}
-                                    maxLength={1000}
-                                    value={texte}
-                                    onChange={(e) => setTexte(e.target.value)}
-                                    placeholder="Ajouter une observation terrain..."
-                                    className="w-full p-3 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm"
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={submitting || !texte.trim()}
-                                    className="px-4 py-2 rounded-lg bg-[#27272A] hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
-                                >
-                                    Enregistrer la note
-                                </button>
-                            </form>
+
+                                {activeMission.notes?.length > 0 ? (
+                                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                        {activeMission.notes.map((n, idx) => (
+                                            <div key={n._id || idx} className="p-3 rounded-xl bg-[#09090B] border border-[#27272A] text-xs">
+                                                <p className="text-zinc-200">{n.texte}</p>
+                                                <p className="text-zinc-500 mt-1">
+                                                    <span className="text-zinc-400 font-medium">{n.auteur?.nom || "Auteur inconnu"}</span>
+                                                    {n.auteur?.role && <span className="capitalize"> ({n.auteur.role})</span>}
+                                                    {" · "}
+                                                    {new Date(n.date).toLocaleString()}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-zinc-500">Aucune note enregistrée pour le moment.</p>
+                                )}
+
+                                <form onSubmit={handleAddNote} className="space-y-2">
+                                    <textarea
+                                        rows={3}
+                                        maxLength={1000}
+                                        value={texte}
+                                        onChange={(e) => setTexte(e.target.value)}
+                                        placeholder="Ajouter une observation terrain (1 à 1000 caractères)..."
+                                        className="w-full p-3 rounded-xl bg-[#09090B] border border-[#27272A] text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:border-[#8B5CF6]"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={submitting || !texte.trim()}
+                                        className="px-4 py-2 rounded-xl bg-[#27272A] hover:bg-zinc-700 text-white text-xs font-medium transition cursor-pointer disabled:opacity-50"
+                                    >
+                                        Enregistrer la note
+                                    </button>
+                                </form>
+                            </div>
 
                             <div className="flex gap-3 pt-2 border-t border-[#27272A]">
                                 <button
@@ -139,7 +161,10 @@ export default function MesMissionsPage() {
 
                         <div className="lg:col-span-5 space-y-4">
                             {coords && (
-                                <div className="h-64 rounded-2xl overflow-hidden border border-[#27272A]">
+                                <div className="relative h-64 rounded-2xl overflow-hidden border border-[#27272A]">
+                                    <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-lg bg-[#09090B]/90 border border-[#7C3AED]/60 text-xs text-zinc-200 backdrop-blur-sm">
+                                        <span className="font-semibold text-white">{activeMission.site?.nom}</span>
+                                    </div>
                                     <MapContainer center={[coords[1], coords[0]]} zoom={13} className="h-full w-full">
                                         <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                                         <Marker position={[coords[1], coords[0]]}>
@@ -149,11 +174,11 @@ export default function MesMissionsPage() {
                                 </div>
                             )}
 
-                            <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-5 space-y-2 text-xs">
-                                <h3 className="text-sm font-semibold text-white">Détails Site & Coordonnées</h3>
-                                <p className="text-zinc-400">Site : <span className="text-white">{activeMission.site?.nom}</span></p>
-                                <p className="text-zinc-400">Adresse : <span className="text-white">{activeMission.site?.adresse}</span></p>
-                                {coords && <p className="text-zinc-400">GeoJSON Point : <span className="text-white">[{coords[0]}, {coords[1]}]</span></p>}
+                            <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-5 space-y-2.5 text-xs">
+                                <h3 className="text-sm font-semibold text-white">Détails du site</h3>
+                                <div className="flex justify-between gap-2"><span className="text-zinc-400">Site</span><span className="text-white font-medium">{activeMission.site?.nom}</span></div>
+                                <div className="flex justify-between gap-2"><span className="text-zinc-400">Adresse</span><span className="text-white text-right">{activeMission.site?.adresse}</span></div>
+                                <div className="flex justify-between gap-2"><span className="text-zinc-400">Secteur</span><span className="text-white">{activeMission.secteur?.libelle}</span></div>
                             </div>
                         </div>
                     </div>

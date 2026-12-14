@@ -38,6 +38,7 @@ export const getInterventions = async (user, { statut, secteur }) => {
         .populate("site", "nom adresse location")
         .populate("secteur", "code libelle actif")
         .populate("technicien", "nom email")
+        .populate("notes.auteur", "nom role")
         .sort({ createdAt: -1 })
 }
 
