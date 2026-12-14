@@ -104,13 +104,13 @@ export default function InterventionsPage() {
             <div className="grid lg:grid-cols-12 gap-6 items-start">
                 <form onSubmit={handleSubmit} className="lg:col-span-4 bg-[#18181B] border border-[#27272A] rounded-2xl p-6 space-y-4">
                     <h2 className="text-lg font-semibold text-white">Nouveau Signalement</h2>
-                    <div className="p-3 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 text-xs text-purple-200">
-                        Règle métier : La position GeoJSON et le secteur du site sont figés après le 1er signalement.
+                    <div className="p-3 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 text-xs text-purple-200 leading-relaxed">
+                        La localisation et le secteur du site sont automatiquement associés et figés dès le premier signalement.
                     </div>
 
                     <div>
-                        <label className="block text-xs text-zinc-400 mb-1">Site concerné</label>
-                        <select value={siteId} onChange={(e) => setSiteId(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm">
+                        <label className="block text-xs font-medium text-zinc-400 mb-1.5">Site concerné</label>
+                        <select value={siteId} onChange={(e) => setSiteId(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-[#27272A] text-white text-sm focus:outline-none focus:border-[#8B5CF6]">
                             <option value="">-- Choisir un site --</option>
                             {activeSites.map((s) => (
                                 <option key={s._id} value={s._id}>{s.nom} ({s.secteur?.libelle})</option>
@@ -119,32 +119,37 @@ export default function InterventionsPage() {
                     </div>
 
                     <div>
-                        <label className="block text-xs text-zinc-400 mb-1">Titre de l'incident</label>
-                        <input type="text" value={titre} onChange={(e) => setTitre(e.target.value)} required placeholder="Panne borne fibre optique" className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm" />
+                        <label className="block text-xs font-medium text-zinc-400 mb-1.5">Titre de l'incident</label>
+                        <input type="text" value={titre} onChange={(e) => setTitre(e.target.value)} required placeholder="Ex : Panne équipement principal" className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-[#27272A] text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:border-[#8B5CF6]" />
                     </div>
 
                     <div>
-                        <label className="block text-xs text-zinc-400 mb-1">Description détaillée</label>
-                        <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-white text-sm" />
+                        <label className="block text-xs font-medium text-zinc-400 mb-1.5">Description détaillée</label>
+                        <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} required placeholder="Décrivez la panne observée..." className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-[#27272A] text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:border-[#8B5CF6]" />
                     </div>
 
                     <div>
-                        <label className="block text-xs text-zinc-400 mb-1">Coordonnées GeoJSON [lng, lat]</label>
+                        <label className="block text-xs font-medium text-zinc-400 mb-1.5">Emplacement du site</label>
                         <input
                             type="text"
                             readOnly
-                            value={selectedSite ? `[${selectedSite.location.coordinates[0]}, ${selectedSite.location.coordinates[1]}]` : "Sélectionner un site"}
-                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#09090B] border border-[#27272A] text-zinc-400 text-xs"
+                            value={selectedSite ? `${selectedSite.adresse} · ${selectedSite.secteur?.libelle}` : "Sélectionnez un site"}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-[#27272A] text-zinc-400 text-xs"
                         />
                     </div>
 
-                    <button type="submit" disabled={submitting} className="w-full py-2.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-medium cursor-pointer">
+                    <button type="submit" disabled={submitting} className="w-full py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-medium transition cursor-pointer disabled:opacity-50">
                         {submitting ? "Envoi..." : "Envoyer le signalement"}
                     </button>
                 </form>
 
                 <div className="lg:col-span-8 space-y-6">
-                    <div className="h-64 rounded-2xl overflow-hidden border border-[#27272A]">
+                    <div className="relative h-72 rounded-2xl overflow-hidden border border-[#27272A]">
+                        {selectedSite && (
+                            <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-lg bg-[#09090B]/90 border border-[#7C3AED]/60 text-xs text-zinc-200 backdrop-blur-sm">
+                                <span className="font-semibold text-white">{selectedSite.nom}</span> · {selectedSite.secteur?.libelle}
+                            </div>
+                        )}
                         <MapContainer center={[33.5731, -7.5898]} zoom={10} className="h-full w-full">
                             <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                             {interventions.map((i) => (

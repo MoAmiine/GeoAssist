@@ -18,7 +18,6 @@ export default function InterventionDetailPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [texte, setTexte] = useState("")
-    const [noteMsg, setNoteMsg] = useState("")
     const [submitting, setSubmitting] = useState(false)
 
     const loadDetail = async () => {
@@ -41,12 +40,10 @@ export default function InterventionDetailPage() {
     const handleAddNote = async (e) => {
         e.preventDefault()
         setError("")
-        setNoteMsg("")
         setSubmitting(true)
         try {
             await api.post(`/interventions/${id}/notes`, { texte })
             setTexte("")
-            setNoteMsg("Note ajoutée")
             await loadDetail()
         } catch (err) {
             setError(err.response?.data?.message || "Erreur ajout note")
@@ -65,8 +62,8 @@ export default function InterventionDetailPage() {
 
     return (
         <div className="max-w-7xl mx-auto p-6 space-y-6">
-            <button onClick={() => navigate(-1)} className="text-sm text-zinc-400 hover:text-white cursor-pointer">
-                ← Retour
+            <button onClick={() => navigate(-1)} className="text-xs text-zinc-400 hover:text-white transition cursor-pointer">
+                ← Retour <span className="text-zinc-600 mx-1">/</span> <span className="text-zinc-300">{intervention.titre}</span>
             </button>
 
             <div className="grid lg:grid-cols-12 gap-6 items-start">
@@ -127,7 +124,6 @@ export default function InterventionDetailPage() {
                         <div>
                             <h3 className="text-sm font-semibold text-white mb-3">Notes ({intervention.notes.length})</h3>
                             {error && <p className="text-xs text-rose-400 mb-2">{error}</p>}
-                            {noteMsg && <p className="text-xs text-emerald-400 mb-2">{noteMsg}</p>}
 
                             <div className="space-y-2 mb-3">
                                 {intervention.notes.map((n, idx) => (
@@ -165,7 +161,10 @@ export default function InterventionDetailPage() {
 
                 <div className="lg:col-span-4 space-y-6">
                     {coords && (
-                        <div className="h-60 rounded-2xl overflow-hidden border border-[#27272A]">
+                        <div className="relative h-60 rounded-2xl overflow-hidden border border-[#27272A]">
+                            <div className="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-lg bg-[#09090B]/90 border border-[#7C3AED]/60 text-xs text-zinc-200 backdrop-blur-sm">
+                                <span className="font-semibold text-white">{intervention.site?.nom}</span>
+                            </div>
                             <MapContainer center={[coords[1], coords[0]]} zoom={13} className="h-full w-full">
                                 <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                                 <Marker position={[coords[1], coords[0]]}>
@@ -176,11 +175,11 @@ export default function InterventionDetailPage() {
                     )}
 
                     <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-5 space-y-3 text-xs">
-                        <h3 className="text-sm font-semibold text-white">Métadonnées Géographiques</h3>
-                        <div className="flex justify-between"><span className="text-zinc-400">Secteur</span><span className="text-white">{intervention.secteur?.libelle}</span></div>
-                        <div className="flex justify-between"><span className="text-zinc-400">Site</span><span className="text-white">{intervention.site?.nom}</span></div>
-                        {coords && <div className="flex justify-between"><span className="text-zinc-400">GeoJSON Point</span><span className="text-white">[{coords[0]}, {coords[1]}]</span></div>}
-                        <div className="flex justify-between"><span className="text-zinc-400">Index</span><span className="text-white">2dsphere (location)</span></div>
+                        <h3 className="text-sm font-semibold text-white">Informations du site</h3>
+                        <div className="flex justify-between gap-2"><span className="text-zinc-400">Secteur</span><span className="text-white font-medium">{intervention.secteur?.libelle}</span></div>
+                        <div className="flex justify-between gap-2"><span className="text-zinc-400">Site</span><span className="text-white font-medium">{intervention.site?.nom}</span></div>
+                        {intervention.site?.adresse && <div className="flex justify-between gap-2"><span className="text-zinc-400">Adresse</span><span className="text-white text-right">{intervention.site.adresse}</span></div>}
+                        <div className="flex justify-between gap-2"><span className="text-zinc-400">Signalée le</span><span className="text-white">{new Date(intervention.createdAt).toLocaleDateString()}</span></div>
                     </div>
                 </div>
             </div>

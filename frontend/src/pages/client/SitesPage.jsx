@@ -101,8 +101,8 @@ export default function SitesPage() {
                     <h2 className="text-lg font-semibold text-white">{editingId ? "Modifier le site" : "Nouveau Site"}</h2>
 
                     {isEditingFrozen && (
-                        <div className="p-3 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 text-xs text-purple-200">
-                            Règle métier : La position GeoJSON et le secteur sont figés après le 1er signalement.
+                        <div className="p-3 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 text-xs text-purple-200 leading-relaxed">
+                            La localisation et le secteur de ce site sont figés car il possède déjà au moins un signalement.
                         </div>
                     )}
 
@@ -188,7 +188,7 @@ export default function SitesPage() {
                                             </div>
                                             <p className="text-xs text-zinc-400 mt-1">{s.adresse}</p>
                                             <p className="text-xs text-zinc-500 mt-0.5">
-                                                {s.secteur?.libelle} · [{s.location.coordinates[0]}, {s.location.coordinates[1]}]
+                                                {s.secteur?.libelle}
                                             </p>
                                         </div>
                                         <button onClick={() => handleEdit(s)} className="px-3 py-1.5 rounded-lg bg-[#27272A] hover:bg-zinc-700 text-xs text-white cursor-pointer">

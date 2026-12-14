@@ -49,29 +49,29 @@ export default function StatistiquesPage() {
 
     return (
         <div className="max-w-7xl mx-auto p-6 space-y-6">
-            <div className="bg-[#18181B] border border-[#27272A] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-lg font-semibold text-white">Statistiques par Secteur (Agrégation MongoDB)</h1>
-                    <p className="text-xs text-zinc-400 mt-0.5">GET /api/statistiques/secteurs · Délai moyen calculé en minutes</p>
+                    <h1 className="text-xl font-bold text-white">Statistiques par secteur</h1>
+                    <p className="text-xs text-zinc-400 mt-1">Suivi du volume d'interventions et des délais moyens de résolution</p>
                 </div>
 
-                <form onSubmit={handleFilter} className="flex flex-wrap items-center gap-2">
+                <form onSubmit={handleFilter} className="flex flex-wrap items-center gap-2 bg-[#18181B] border border-[#27272A] rounded-xl p-1.5">
                     <input
                         type="date"
                         value={dateDebut}
                         onChange={(e) => setDateDebut(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-[#09090B] border border-[#27272A] text-xs text-white"
+                        className="px-2.5 py-1 rounded-lg bg-[#09090B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#8B5CF6]"
                     />
                     <input
                         type="date"
                         value={dateFin}
                         onChange={(e) => setDateFin(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-[#09090B] border border-[#27272A] text-xs text-white"
+                        className="px-2.5 py-1 rounded-lg bg-[#09090B] border border-[#27272A] text-xs text-white focus:outline-none focus:border-[#8B5CF6]"
                     />
-                    <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-medium cursor-pointer">
+                    <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-medium transition cursor-pointer">
                         Filtrer
                     </button>
-                    <button type="button" onClick={handleReset} className="px-3 py-1.5 rounded-lg bg-[#27272A] text-zinc-200 text-xs cursor-pointer">
+                    <button type="button" onClick={handleReset} className="px-2.5 py-1.5 rounded-lg bg-[#27272A] hover:bg-zinc-700 text-zinc-200 text-xs transition cursor-pointer">
                         Réinitialiser
                     </button>
                 </form>
@@ -129,31 +129,27 @@ export default function StatistiquesPage() {
                     </div>
 
                     <div className="lg:col-span-6 bg-[#18181B] border border-[#27272A] rounded-2xl p-6 space-y-4 overflow-x-auto">
-                        <h2 className="text-base font-semibold text-white">Détail par Secteur ($group)</h2>
-                        <table className="w-full text-left text-xs">
-                            <thead>
-                                <tr className="border-b border-[#27272A] text-zinc-400">
-                                    <th className="py-2.5 pr-3">Secteur</th>
-                                    <th className="py-2.5 px-3">Total</th>
-                                    <th className="py-2.5 px-3">Terminées</th>
-                                    <th className="py-2.5 pl-3">Délai moyen</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#27272A]">
-                                {stats.map((s) => (
-                                    <tr key={s.secteurId}>
-                                        <td className="py-3 pr-3 text-white font-medium">
-                                            {s.libelle} {!s.actif && <span className="text-zinc-500">(Inactif)</span>}
-                                        </td>
-                                        <td className="py-3 px-3 text-zinc-300">{s.total}</td>
-                                        <td className="py-3 px-3 text-emerald-400">{s.terminees}</td>
-                                        <td className="py-3 pl-3 text-zinc-300">
-                                            {s.delaiMoyenMinutes !== null ? `${s.delaiMoyenMinutes} min` : "Non renseignée"}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <h2 className="text-base font-semibold text-white">Détail par secteur</h2>
+                        <div className="space-y-2.5">
+                            <div className="grid grid-cols-4 gap-2 px-4 py-2.5 rounded-xl bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-xs font-semibold text-[#C4B5FD]">
+                                <span>Secteur</span>
+                                <span className="text-center">Total</span>
+                                <span className="text-center">Terminées</span>
+                                <span className="text-right">Délai moyen</span>
+                            </div>
+                            {stats.map((s) => (
+                                <div key={s.secteurId} className="grid grid-cols-4 gap-2 px-4 py-3 rounded-xl bg-[#09090B] border border-[#27272A] text-xs items-center">
+                                    <span className="text-white font-medium truncate">
+                                        {s.libelle} {!s.actif && <span className="text-zinc-500">(Inactif)</span>}
+                                    </span>
+                                    <span className="text-center text-zinc-200 font-semibold">{s.total}</span>
+                                    <span className="text-center text-emerald-400 font-semibold">{s.terminees}</span>
+                                    <span className="text-right text-zinc-300">
+                                        {s.delaiMoyenMinutes !== null ? `${s.delaiMoyenMinutes} min` : "Non renseigné"}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             )}

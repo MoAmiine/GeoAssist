@@ -20,7 +20,7 @@ export default function MapPicker({ coordinates, onChange, disabled = false }) {
 
     return (
         <div className="space-y-1.5">
-            <div className={`h-64 w-full rounded-lg overflow-hidden border border-[#27272A] ${disabled ? "opacity-60" : ""}`}>
+            <div className={`h-64 w-full rounded-xl overflow-hidden border border-[#27272A] ${disabled ? "opacity-60" : ""}`}>
                 <MapContainer center={position} zoom={12} className="h-full w-full">
                     <TileLayer
                         attribution="&copy; OpenStreetMap"
@@ -32,10 +32,10 @@ export default function MapPicker({ coordinates, onChange, disabled = false }) {
             </div>
             <p className={`text-xs ${disabled ? "text-amber-400" : "text-zinc-400"}`}>
                 {disabled
-                    ? "Position figée (site déjà signalé)"
+                    ? "Position verrouillée après le premier signalement"
                     : hasCoords
-                        ? `[${coordinates[0]}, ${coordinates[1]}] · Cliquer sur la carte pour déplacer`
-                        : "Cliquer sur la carte pour choisir la position"}
+                        ? "Cliquez sur la carte pour ajuster l'emplacement du site"
+                        : "Cliquez sur la carte pour placer le site"}
             </p>
         </div>
     )
